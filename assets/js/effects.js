@@ -2,15 +2,18 @@
 // Everything switches off when the visitor prefers reduced motion.
 
 import { reducedMotion } from './motion.js';
+import { scrollToTop } from './sections.js';
 
 function reveal() {
     const items = [...document.querySelectorAll('.reveal')];
-    if (reducedMotion() || !('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window)) {
         items.forEach((item) => item.classList.add('is-visible'));
         return;
     }
-    // Hero items arrive one after another.
-    document.querySelectorAll('.hero .reveal').forEach((item, i) => item.style.setProperty('--delay', `${i * 0.08}s`));
+    // Hero items arrive one after another (not with reduced motion: they just fade together).
+    if (!reducedMotion()) {
+        document.querySelectorAll('.hero .reveal').forEach((item, i) => item.style.setProperty('--delay', `${i * 0.08}s`));
+    }
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
@@ -59,12 +62,14 @@ function activeLink() {
         }
     };
     const observer = new IntersectionObserver((entries) => {
+        if (document.documentElement.dataset.gliding) return;        // the menu already shows where we are heading
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const found = watched.find(([, el]) => el === entry.target);
             if (found) mark(found[0]);
         });
     }, { rootMargin: '-30% 0px -60% 0px' });
+    document.addEventListener('nav-mark', (event) => mark(event.detail));
     watched.forEach(([, el]) => el && observer.observe(el));
     mark('top');
 }
@@ -85,7 +90,7 @@ function scrollFeedback() {
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     window.addEventListener('resize', update);
     update();
-    top?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }));
+    top?.addEventListener('click', scrollToTop);
 }
 
 export function initEffects() {

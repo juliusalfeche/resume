@@ -10,7 +10,7 @@ Official portfolio and interactive resume of **Julius Alfeche**, a Data and Oper
 
 - **Profile, Expertise, Projects, Endorsements, Capabilities, Experience, Education** as simple sections that open one at a time.
 - **Projects** shown as a grid of cards. The whole card is a link.
-- **Endorsements** in a swipeable carousel: swipe, drag with the mouse, use the arrow keys, the buttons, or tap a photo. Nothing moves by itself.
+- **Endorsements** in a swipeable carousel that loops forever: swipe, drag with the mouse, use the arrow keys, the buttons, or tap a photo. Nothing moves by itself.
 - **Light and dark theme.** Dark (the same palette as the DLBB forum and QuakesPH) is the default; the choice is remembered on the device.
 - **Download Resume** (PDF), and a print layout that opens every section automatically.
 - Works with the keyboard and screen readers, and respects the "reduce motion" setting.
@@ -36,8 +36,8 @@ resume/
     ├── js/
     │   ├── theme.js         sets the theme before the page paints
     │   ├── main.js          starts everything
-    │   ├── sections.js      one-at-a-time sections, menu links, printing
-    │   ├── carousel.js      the endorsements carousel
+    │   ├── sections.js      sections that slide open and shut, smooth glide to a section, printing
+    │   ├── carousel.js      the endorsements carousel (looping, swipeable)
     │   ├── effects.js       count-up numbers, reveal on scroll, active menu link
     │   └── theme-toggle.js  the light/dark button
     ├── img/             portrait, logos, client photos, project cards, social cover

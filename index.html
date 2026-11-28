@@ -127,19 +127,19 @@
             <li class="stat"><strong class="stat__num" data-count="7">7</strong><span class="stat__label">Years of experience</span></li>
             <li class="stat"><strong class="stat__num" data-count="3">3</strong><span class="stat__label">Industries: aviation, healthcare, real estate</span></li>
             <li class="stat"><strong class="stat__num" data-count-of=".project">4</strong><span class="stat__label">Projects</span></li>
-            <li class="stat"><strong class="stat__num" data-count-of=".slide">6</strong><span class="stat__label">Client endorsements</span></li>
+            <li class="stat"><strong class="stat__num" data-count-of=".slide:not([data-clone])">6</strong><span class="stat__label">Client endorsements</span></li>
         </ul>
     </header>
 
     <main id="main">
-        <details class="card reveal" id="profile" name="sections" open>
+        <details class="card reveal" id="profile" open>
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> Profile</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <p class="lead">Versatile Data and Operations Analyst with 7 years of experience steering data-driven workflows for U.S.-based clients across aviation, healthcare, and real estate. Specialize in transforming complex, manual processes into automated, structured reporting systems. Proven track record of bridging the gap between raw operational data and executive decision-making while maintaining strict compliance standards.</p>
             </div>
         </details>
 
-        <details class="card reveal" id="expertise" name="sections">
+        <details class="card reveal" id="expertise">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg> Expertise</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <div class="skills">
@@ -183,7 +183,7 @@
             </div>
         </details>
 
-        <details class="card reveal" id="projects" name="sections">
+        <details class="card reveal" id="projects">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg> Projects</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <div class="projects">
@@ -224,7 +224,7 @@
             </div>
         </details>
 
-        <details class="card reveal" id="endorsements" name="sections">
+        <details class="card reveal" id="endorsements">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg> Endorsements</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <div class="carousel" id="endorse-carousel" role="region" aria-roledescription="carousel" aria-label="Client endorsements">
@@ -276,11 +276,11 @@
             </div>
         </details>
 
-        <details class="card reveal" id="capabilities" name="sections">
+        <details class="card reveal" id="capabilities">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-checklist"/></svg> Capabilities</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <div class="caps">
-                    <details class="cap" name="capabilities">
+                    <details class="cap">
                         <summary>
                             <span class="cap__head"><h3><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Windows Desktop/Laptop Repair</h3><span class="badge">Hardware/Software</span></span>
                             <svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -309,7 +309,7 @@
                         </div>
                     </details>
 
-                    <details class="cap" name="capabilities">
+                    <details class="cap">
                         <summary>
                             <span class="cap__head"><h3><svg class="ico" aria-hidden="true"><use href="#i-monitor"/></svg> Remote Desktop Management</h3><span class="badge">Administration</span></span>
                             <svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -334,7 +334,7 @@
                         </div>
                     </details>
 
-                    <details class="cap" name="capabilities">
+                    <details class="cap">
                         <summary>
                             <span class="cap__head"><h3><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg> Web Design &amp; Development</h3><span class="badge">Custom Dev</span></span>
                             <svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -353,7 +353,7 @@
             </div>
         </details>
 
-        <details class="card reveal" id="experience" name="sections">
+        <details class="card reveal" id="experience">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg> Experience</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <ol class="timeline">
@@ -398,7 +398,7 @@
             </div>
         </details>
 
-        <details class="card reveal" id="education" name="sections">
+        <details class="card reveal" id="education">
             <summary><h2><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg> Education</h2><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
             <div class="card__body">
                 <div class="edu">
@@ -439,7 +439,6 @@
             <svg class="flag" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true" focusable="false"><rect width="22" height="7" fill="#0038A8"/><rect y="7" width="22" height="7" fill="#CE1126"/><path d="M0 0L11 7L0 14Z" fill="#FFFFFF"/><circle cx="3.600" cy="7" r="1.500" fill="#FCD116"/></svg>
             &copy; <span id="year">2026</span> Julius Alfeche
         </p>
-        <p class="legal legal--small">Built with plain HTML, CSS and JavaScript. No trackers, no cookies.</p>
     </footer>
 
     <div class="dock">

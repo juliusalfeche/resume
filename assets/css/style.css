@@ -39,7 +39,7 @@
 [hidden] { display: none !important; }
 
 html { scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { overflow-anchor: none; }
 
 body {
     min-height: 100vh;
@@ -141,12 +141,14 @@ summary::-webkit-details-marker { display: none; }
 .chev { color: var(--muted); transition: transform 0.3s ease, color 0.2s ease; }
 details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-bright); }
 .card > summary:hover .chev { color: var(--heading); }
-.card[open] > summary { border-bottom: 1px solid var(--border); }
+.card > summary { border-bottom: 1px solid transparent; transition: border-color 0.3s ease; }
+.card[open] > summary { border-bottom-color: var(--border); }
+/* while a section is sliding shut it should already look closed */
+details.is-closing > summary .chev { transform: none; color: var(--muted); }
+.card.is-closing { border-color: var(--surface-3); }
+.card.is-closing > summary { border-bottom-color: transparent; }
+.cap.is-closing { border-color: var(--border); }
 .card__body { padding: 1.5rem 1.75rem 1.9rem; }
-@media (prefers-reduced-motion: no-preference) {
-    details[open] > .card__body, details[open] > .cap__body { animation: reveal-in 0.4s ease both; }
-}
-@keyframes reveal-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 .lead { font-size: 1.08rem; line-height: 1.8; }
 
@@ -185,10 +187,12 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-b
     display: flex; overflow-x: auto; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     align-items: flex-start; border-radius: 14px;
-    transition: height 0.35s ease;
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
 }
 .carousel__viewport::-webkit-scrollbar { display: none; }
-.carousel__viewport.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.carousel__viewport.is-dragging { cursor: grabbing; user-select: none; }
+.carousel__viewport.is-dragging, .carousel__viewport.is-animating { scroll-snap-type: none; }
+.carousel__viewport.is-fading { opacity: 0; }
 .js .carousel__viewport { cursor: grab; }
 .slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; padding: 0 2px; }
 .quote { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 2rem 2rem 1.6rem; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
@@ -264,7 +268,6 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-b
 .social a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 1.25rem; transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
 .social a:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); transform: translateY(-3px); }
 .legal { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.85rem; }
-.legal--small { display: block; margin-top: 0.4rem; font-size: 0.78rem; }
 .flag { border-radius: 2px; }
 
 .dock { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 900; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -276,10 +279,9 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-b
 :root[data-theme="dark"] .ico-moon, :root[data-theme="light"] .ico-sun { display: none; }
 
 /* ---------- reveal on scroll (only when JS is running) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); transition-delay: var(--delay, 0s); }
-    .js .reveal.is-visible { opacity: 1; transform: none; }
-}
+/* Sections ease into view. With "reduce motion" they only fade (no sliding). */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); transition-delay: var(--delay, 0s); }
+.js .reveal.is-visible { opacity: 1; transform: none; }
 
 /* ---------- tablets and phones ---------- */
 @media (max-width: 720px) {
@@ -306,10 +308,16 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-b
     .dot { width: 32px; height: 32px; }
 }
 
-/* ---------- reduced motion ---------- */
+/* ---------- reduced motion ----------
+   The visitor's device asked for less motion. We remove movement (sliding, growing, zooming, pulsing)
+   but keep gentle fades and colour changes, so the page still feels smooth instead of abrupt. */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
     .ripple { display: none; }
+    .js .reveal { transform: none; transition: opacity 0.5s ease; }
+    .hero__photo:hover, .btn:hover, .stat:hover, .tag:hover, .project:hover, .social a:hover, .dock__btn:hover, .dot:hover, #scroll-top, #scroll-top.is-visible:hover { transform: none; }
+    .project:hover .project__media img, .project:hover .project__link .ico { transform: none; }
+    .chev { transition: color 0.2s ease; }
+    #scroll-top { transition: opacity 0.3s ease; }
 }
 
 /* ---------- printing: everything open, plain black on white ---------- */
@@ -320,6 +328,7 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent-b
     .card { break-inside: avoid-page; border-color: #bbb; }
     .carousel__viewport { display: block; overflow: visible; height: auto !important; }
     .slide { margin-bottom: 1rem; break-inside: avoid; }
+    .slide[data-clone] { display: none; }
     .js .reveal { opacity: 1 !important; transform: none !important; }
     .project:hover, .stat:hover { transform: none; }
 }
