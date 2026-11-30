@@ -94,7 +94,7 @@ export function initCarousel(root) {
         dots.forEach((dot, k) => (k === i ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
         count.textContent = `${i + 1} / ${n}`;
         fit();
-        if (i !== lastLogical) { lastLogical = i; schedule(); }   // a new quote: restart the wait
+        if (i !== lastLogical) { lastLogical = i; newQuote(); }     // a new quote: the wait starts from empty
     }
 
     /* ---- moving ---- */
@@ -186,7 +186,7 @@ export function initCarousel(root) {
         tween += 1;                                             // stop any running animation
         viewport.classList.remove('is-animating', 'is-fading');
         drag = { x: event.clientX, left: viewport.scrollLeft, start: posFromScroll(), moved: false, id: event.pointerId };
-        schedule();
+        sync();
     });
     viewport.addEventListener('pointermove', (event) => {
         if (!drag) return;
@@ -202,7 +202,7 @@ export function initCarousel(root) {
         if (!drag) return;
         const { moved, start, x } = drag;
         drag = null;
-        schedule();
+        sync();
         if (!moved) return;
         const dx = event.clientX - x;
         viewport.classList.remove('is-dragging');
@@ -234,53 +234,84 @@ export function initCarousel(root) {
 
     /* ---- auto-advance ---- */
     const WAIT_MS = 8000;                                               // how long each quote stays (change here, or with data-interval on the carousel)
-    let autoTimer = 0;
     const auto = { hover: false, focus: false, touch: false, inView: false };
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let autoTimer = 0;
+    let remaining = 0;                    // how many ms are left before the next quote
+    let startedAt = 0;                    // when the clock last started ticking
+    let counting = false;                 // is the clock ticking right now?
 
     const enabled = () => root.dataset.autoplay !== 'off';             // data-autoplay="off" turns it off
     const waitMs = () => (Number(root.dataset.interval) > 0 ? Number(root.dataset.interval) : WAIT_MS);
-    // True while you are reading or interacting: the bar freezes and the quote stays put.
+    // True while you are reading or interacting: the clock and the red bar stop where they are.
     const held = () => auto.hover || auto.focus || auto.touch || !!drag || (hasMouse && root.matches(':hover'));
     const canRun = () => enabled() && auto.inView && !document.hidden && !held();
 
-    function schedule() {
+    const restartBar = () => {
+        bar.classList.remove('is-running', 'is-held');
+        bar.style.setProperty('--dwell', `${waitMs()}ms`);
+        void bar.offsetWidth;                                           // start the red bar again from empty
+        bar.classList.add('is-running');
+    };
+    const stopClock = () => {
         clearTimeout(autoTimer);
-        const running = canRun();
-        const holding = enabled() && auto.inView && !document.hidden && held() && bar.classList.contains('is-running');
-        root.classList.toggle('is-playing', running);
-        count.setAttribute('aria-live', running ? 'off' : 'polite');   // do not chatter at screen readers while it rotates
-        if (running) {
+        if (counting) { remaining = Math.max(0, remaining - (performance.now() - startedAt)); counting = false; }   // remember what is left
+    };
+    const startClock = () => { counting = true; startedAt = performance.now(); autoTimer = setTimeout(fire, remaining); };
+    function fire() {
+        counting = false;
+        remaining = 0;
+        if (canRun()) step(1);
+        else { remaining = 800; sync(); }                               // somebody started reading at the last moment
+    }
+
+    // Decide: tick, or hold still. Holding keeps the time that is left, so it carries on afterwards.
+    function sync() {
+        const run = canRun();
+        root.classList.toggle('is-playing', run);
+        count.setAttribute('aria-live', run ? 'off' : 'polite');       // do not chatter at screen readers while it rotates
+        if (!enabled()) {
+            stopClock();
+            remaining = 0;
             bar.classList.remove('is-running', 'is-held');
-            bar.style.setProperty('--dwell', `${waitMs()}ms`);
-            void bar.offsetWidth;                                       // restart the red bar from empty
-            bar.classList.add('is-running');
-            autoTimer = setTimeout(() => { if (canRun()) step(1); else schedule(); }, waitMs());
-        } else if (holding) {
-            bar.classList.add('is-held');                               // freeze the bar where it is, so it is clear it is only paused
+            return;
+        }
+        if (run) {
+            if (remaining <= 0 && !counting) { remaining = waitMs(); restartBar(); }   // a fresh quote starts from empty
+            bar.classList.remove('is-held');                            // the red bar carries on from where it stopped
+            if (!counting) startClock();
         } else {
-            bar.classList.remove('is-running', 'is-held');
+            stopClock();
+            if (bar.classList.contains('is-running')) bar.classList.add('is-held');   // freeze the bar so it is clear it is only paused
         }
     }
 
-    // Pause while the mouse is over it, so nobody gets cut off mid-sentence.
-    root.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { auto.hover = true; schedule(); } });
-    root.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { auto.hover = false; schedule(); } });
+    // A different quote is on screen: forget the old countdown.
+    function newQuote() {
+        stopClock();
+        remaining = 0;
+        bar.classList.remove('is-running', 'is-held');
+        sync();
+    }
+
+    // Pause while the mouse is over it, so nobody gets cut off mid-sentence. It carries on when you leave.
+    root.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { auto.hover = true; sync(); } });
+    root.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { auto.hover = false; sync(); } });
     // Pause while a finger is down.
-    const touchDone = () => { auto.touch = false; schedule(); };
-    root.addEventListener('touchstart', () => { auto.touch = true; schedule(); }, { passive: true });
+    const touchDone = () => { auto.touch = false; sync(); };
+    root.addEventListener('touchstart', () => { auto.touch = true; sync(); }, { passive: true });
     root.addEventListener('touchend', touchDone, { passive: true });
     root.addEventListener('touchcancel', touchDone, { passive: true });
     // Pause while a keyboard user is inside it (a plain mouse click does not count).
-    root.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) { auto.focus = true; schedule(); } });
+    root.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) { auto.focus = true; sync(); } });
     root.addEventListener('focusout', () => setTimeout(() => {
         const active = document.activeElement;
         auto.focus = root.contains(active) && active.matches(':focus-visible');
-        schedule();
+        sync();
     }, 0));
     // Only run while it is on screen and the tab is showing.
-    new IntersectionObserver(([entry]) => { auto.inView = entry.isIntersecting; schedule(); }, { threshold: 0.4 }).observe(root);
-    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => { auto.inView = entry.isIntersecting; sync(); }, { threshold: 0.4 }).observe(root);
+    document.addEventListener('visibilitychange', sync);
 
     update(1);
 }
