@@ -6,7 +6,7 @@
 // - Swipe and trackpad scrolling use the browser's own scroll-snap; the mouse can drag; arrow keys work.
 // - Advances by itself (longer quotes stay longer), but only while it is safe to: it pauses when the
 //   mouse is over it, when a keyboard has focus, while touching or dragging, when the tab is hidden,
-//   when it is off-screen, and whenever you press Pause. Moving it yourself restarts the wait.
+//   or when it is off-screen. Moving it yourself restarts the wait.
 
 import { reducedMotion } from './motion.js';
 
@@ -26,8 +26,6 @@ export function initCarousel(root) {
     const controls = root.querySelector('.carousel__controls');
     const dotsBox = root.querySelector('.carousel__dots');
     const count = root.querySelector('.carousel__count');
-    const meta = root.querySelector('.carousel__meta');
-    const toggle = root.querySelector('[data-toggle]');
     const bar = root.querySelector('.carousel__bar');
 
     // Layout: [copy of last] 1 2 3 4 5 6 [copy of first]. Positions 0 and n+1 are the copies.
@@ -74,7 +72,7 @@ export function initCarousel(root) {
         return button;
     });
     controls.hidden = false;
-    meta.hidden = false;
+    count.hidden = false;
 
     /* ---- keep the box as tall as the quote on screen ---- */
     const fit = ({ instant = false } = {}) => {
@@ -235,32 +233,34 @@ export function initCarousel(root) {
     root.closest('details')?.addEventListener('opening', realign);
 
     /* ---- auto-advance ---- */
-    const auto = { wants: true, hover: false, focus: false, touch: false, inView: false };
+    const WAIT_MS = 8000;                                               // how long each quote stays (change here, or with data-interval on the carousel)
     let autoTimer = 0;
+    const auto = { hover: false, focus: false, touch: false, inView: false };
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // How long to show a quote: longer quotes stay longer. (Optional: data-interval="8000" on the carousel.)
-    const dwellFor = (i) => {
-        const fixed = Number(root.dataset.interval);
-        if (fixed > 0) return fixed;
-        const words = (originals[i].querySelector('blockquote')?.textContent ?? '').trim().split(/\s+/).length;
-        return Math.min(16000, Math.max(6000, 4000 + words * 260));
-    };
-    const canRun = () => auto.wants && auto.inView && !auto.hover && !auto.focus && !auto.touch
-        && !drag && !document.hidden && !(hasMouse && root.matches(':hover'));
+    const enabled = () => root.dataset.autoplay !== 'off';             // data-autoplay="off" turns it off
+    const waitMs = () => (Number(root.dataset.interval) > 0 ? Number(root.dataset.interval) : WAIT_MS);
+    // True while you are reading or interacting: the bar freezes and the quote stays put.
+    const held = () => auto.hover || auto.focus || auto.touch || !!drag || (hasMouse && root.matches(':hover'));
+    const canRun = () => enabled() && auto.inView && !document.hidden && !held();
 
     function schedule() {
         clearTimeout(autoTimer);
-        bar.classList.remove('is-running');
         const running = canRun();
+        const holding = enabled() && auto.inView && !document.hidden && held() && bar.classList.contains('is-running');
         root.classList.toggle('is-playing', running);
         count.setAttribute('aria-live', running ? 'off' : 'polite');   // do not chatter at screen readers while it rotates
-        if (!running) return;
-        const ms = dwellFor(logical(pos));
-        bar.style.setProperty('--dwell', `${ms}ms`);
-        void bar.offsetWidth;                                           // restart the progress bar
-        bar.classList.add('is-running');
-        autoTimer = setTimeout(() => { if (canRun()) step(1); else schedule(); }, ms);
+        if (running) {
+            bar.classList.remove('is-running', 'is-held');
+            bar.style.setProperty('--dwell', `${waitMs()}ms`);
+            void bar.offsetWidth;                                       // restart the red bar from empty
+            bar.classList.add('is-running');
+            autoTimer = setTimeout(() => { if (canRun()) step(1); else schedule(); }, waitMs());
+        } else if (holding) {
+            bar.classList.add('is-held');                               // freeze the bar where it is, so it is clear it is only paused
+        } else {
+            bar.classList.remove('is-running', 'is-held');
+        }
     }
 
     // Pause while the mouse is over it, so nobody gets cut off mid-sentence.
@@ -281,14 +281,6 @@ export function initCarousel(root) {
     // Only run while it is on screen and the tab is showing.
     new IntersectionObserver(([entry]) => { auto.inView = entry.isIntersecting; schedule(); }, { threshold: 0.4 }).observe(root);
     document.addEventListener('visibilitychange', schedule);
-
-    // The Pause / Play button.
-    toggle.addEventListener('click', () => {
-        auto.wants = !auto.wants;
-        root.classList.toggle('is-paused', !auto.wants);
-        toggle.setAttribute('aria-label', auto.wants ? 'Pause auto-advance' : 'Play auto-advance');
-        schedule();
-    });
 
     update(1);
 }
