@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.1] - 2026-12-14
+
+### Added
+- HubSpot in Skills (CRM), on the site, `cv.pdf` and `resume.pdf`.
+- GitHub Sponsor in the `sameAs` structured data.
+
+### Changed
+- Rebuilt `cv.pdf` and `resume.pdf` with the updated CRM list.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added
@@ -38,5 +47,6 @@
 ### Added
 - Initial portfolio with light and dark themes, project cards, endorsements carousel, capabilities, experience, education and resume download.
 
+[2.0.1]: https://github.com/juliusalfeche/resume/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/juliusalfeche/resume/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/juliusalfeche/resume/releases/tag/v1.0.0
