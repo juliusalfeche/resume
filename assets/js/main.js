@@ -7,5 +7,5 @@ import { initEffects } from './effects.js';
 
 initThemeToggle();
 initSections();
-initCarousel(document.getElementById('endorse-carousel'));
+initCarousel(document.getElementById('testimonial-carousel'));
 initEffects();

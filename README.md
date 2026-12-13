@@ -8,11 +8,14 @@ Official portfolio and interactive resume of **Julius Alfeche**, a Data and Oper
 
 ## What's on the site
 
-- **Profile, Expertise, Projects, Endorsements, Capabilities, Experience, Education** as simple sections that open one at a time.
+- **Header** with the CV name and title, **Download CV** and **Download Resume** buttons, a contact button, and four highlights that count themselves from the page's own content.
+- **Summary, Experience, Projects, Skills, Education, Testimonials and Services** as simple sections that open one at a time, in the same order and wording as the CV.
+- **Experience** shows each client with its logo, and a timeline of the company's acquisitions.
 - **Projects** shown as a grid of cards. The whole card is a link.
-- **Endorsements** in a swipeable carousel that loops forever and moves on by itself every 8 seconds, with a red bar showing the wait. It pauses whenever you hover, touch, or focus it with the keyboard. You can also swipe, drag with the mouse, use the arrow keys, the buttons, or tap a photo.
+- **Testimonials** in a swipeable carousel that loops forever and moves on by itself every 8 seconds, with a red bar showing the wait. It pauses whenever you hover, touch, or focus it with the keyboard. You can also swipe, drag with the mouse, use the arrow keys, the buttons, or tap a photo.
+- **Services** with availability, and a link to the services hub on the JAHub forum.
 - **Light and dark theme.** Dark (the same palette as the DLBB forum and QuakesPH) is the default; the choice is remembered on the device.
-- **Download Resume** (PDF), and a print layout that opens every section automatically.
+- A print layout that opens every section automatically.
 - Works with the keyboard and screen readers, and respects the "reduce motion" setting.
 
 ## Security and privacy
@@ -22,13 +25,20 @@ Official portfolio and interactive resume of **Julius Alfeche**, a Data and Oper
 - All outside links use `rel="noopener noreferrer"`.
 - Images are optimized (the portrait is only 28 KB).
 
+## Keeping it up to date
+
+- **Counts and years update themselves.** The highlights count the projects, testimonials and client roles on the page, and the years come from the March 2019 start date. The footer shows the copyright range from 2025 to the current year.
+- **Still done by hand:** the "over 7 years" wording in the meta descriptions and the PDFs, and the date in `sitemap.xml`.
+
 ## Project structure
 
 ```
 resume/
 ├── index.html           the whole page
 ├── 404.html             friendly "page not found"
+├── cv.pdf               the downloadable CV
 ├── resume.pdf           the downloadable resume
+├── CHANGELOG.md         what changed, by version
 ├── CNAME                custom domain
 ├── robots.txt, sitemap.xml
 └── assets/
@@ -37,9 +47,9 @@ resume/
     │   ├── theme.js         sets the theme before the page paints
     │   ├── main.js          starts everything
     │   ├── sections.js      sections that slide open and shut, smooth glide to a section, printing
-    │   ├── carousel.js      the endorsements carousel (looping, swipeable)
-    │   ├── effects.js       count-up numbers, reveal on scroll, active menu link
+    │   ├── carousel.js      the testimonials carousel (looping, swipeable)
+    │   ├── effects.js       count-up numbers, years, reveal on scroll, active menu link
     │   └── theme-toggle.js  the light/dark button
-    ├── img/             portrait, logos, client photos, project cards, social cover
+    ├── img/             portrait, logos, client photos, project covers, social cover
     └── icons/           favicon and app icons
 ```

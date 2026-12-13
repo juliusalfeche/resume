@@ -24,26 +24,43 @@ function reveal() {
     items.forEach((item) => observer.observe(item));
 }
 
+// Whole years since a start month, e.g. data-since="2019-03".
+function yearsSince(value) {
+    const [year, month] = value.split('-').map(Number);
+    const now = new Date();
+    const months = (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month);
+    return Math.max(0, Math.floor(months / 12));
+}
+
+// The highlight numbers count themselves: years from a start date, the rest from how many items the page has.
 function countUp() {
-    const numbers = [...document.querySelectorAll('.stat__num')];
+    const numbers = [...document.querySelectorAll('.stat__count')];
     const targets = numbers.map((el) => {
-        const source = el.dataset.countOf;
-        return source ? document.querySelectorAll(source).length : Number(el.dataset.count);
+        if (el.dataset.since) return yearsSince(el.dataset.since);
+        if (el.dataset.countOf) return document.querySelectorAll(el.dataset.countOf).length || Number(el.textContent) || 0;
+        return Number(el.dataset.count);
     });
     if (reducedMotion()) {
         numbers.forEach((el, i) => { el.textContent = String(targets[i]); });
         return;
     }
     numbers.forEach((el) => { el.textContent = '0'; });
-    const duration = 1200;
-    const begin = performance.now() + 350;
-    const frame = (now) => {
-        const t = Math.max(0, Math.min(1, (now - begin) / duration));
-        const eased = 1 - (1 - t) ** 3;
-        numbers.forEach((el, i) => { el.textContent = String(Math.round(targets[i] * eased)); });
-        if (t < 1) requestAnimationFrame(frame);
+    const run = () => {
+        const duration = 1200;
+        const begin = performance.now() + 350;          // let the row fade in first
+        const frame = (now) => {
+            const t = Math.max(0, Math.min(1, (now - begin) / duration));
+            const eased = 1 - (1 - t) ** 3;
+            numbers.forEach((el, i) => { el.textContent = String(Math.round(targets[i] * eased)); });
+            if (t < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
     };
-    requestAnimationFrame(frame);
+    new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();                          // count once, not every time it scrolls past
+        run();
+    }, { threshold: 0.5 }).observe(document.querySelector('.stats'));
 }
 
 function activeLink() {
@@ -94,7 +111,11 @@ function scrollFeedback() {
 }
 
 export function initEffects() {
-    document.getElementById('year').textContent = String(new Date().getFullYear());
+    // Copyright years: from the year the site went public to the current year.
+    const firstYear = 2025;
+    const thisYear = new Date().getFullYear();
+    document.getElementById('year').textContent = thisYear > firstYear ? `${firstYear}–${thisYear}` : String(firstYear);
+    document.querySelectorAll('.years-since').forEach((el) => { el.textContent = String(yearsSince(el.dataset.since)); });
     reveal();
     countUp();
     activeLink();

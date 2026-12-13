@@ -1,4 +1,4 @@
-// The endorsements carousel.
+// The testimonials carousel.
 //
 // - Loops forever: Next on the last quote goes to the first, Previous on the first goes to the last.
 //   (Copies of the first and last quote sit at the two ends, so the loop never looks like a rewind.)
@@ -56,8 +56,8 @@ export function initCarousel(root) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'dot';
-        const name = slide.querySelector('strong')?.textContent ?? `endorsement ${i + 1}`;
-        button.setAttribute('aria-label', `Show endorsement from ${name}`);
+        const name = slide.querySelector('strong')?.textContent ?? `testimonial ${i + 1}`;
+        button.setAttribute('aria-label', `Show testimonial from ${name}`);
         const avatar = slide.querySelector('.avatar');
         if (avatar) {
             const photo = document.createElement('img');
