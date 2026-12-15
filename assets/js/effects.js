@@ -60,15 +60,30 @@ function countUp() {
     });
     const run = async () => {
         await shown();
-        const duration = 1200;
-        const begin = performance.now() + 150;
-        const frame = (now) => {
-            const t = Math.max(0, Math.min(1, (now - begin) / duration));
-            const eased = 1 - (1 - t) ** 3;
-            numbers.forEach((el, i) => { el.textContent = String(Math.round(targets[i] * eased)); });
-            if (t < 1) requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
+        const DELAY_MS = 125;                           // pause before anything starts
+        const SHUFFLE_MS = 1000;                        // how long the random numbers run
+        const SHUFFLE_TICK_MS = 50;                     // how fast they change
+        const STEP_MS = 250;                            // then each number goes up by one every quarter second
+        await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+
+        // 1) Random numbers, with only as many digits as the final value (1 digit: 0-9, 2 digits: 0-99).
+        const limits = targets.map((t) => 10 ** String(Math.abs(t)).length);
+        const shuffle = () => numbers.forEach((el, i) => { el.textContent = String(Math.floor(Math.random() * limits[i])); });
+        shuffle();
+        const shuffler = setInterval(shuffle, SHUFFLE_TICK_MS);
+
+        // 2) Then count from 0 up to the real value.
+        setTimeout(() => {
+            clearInterval(shuffler);
+            let value = 0;
+            numbers.forEach((el) => { el.textContent = '0'; });
+            const tick = () => {
+                value += 1;
+                numbers.forEach((el, i) => { el.textContent = String(Math.min(value, targets[i])); });
+                if (value < Math.max(...targets)) setTimeout(tick, STEP_MS);
+            };
+            setTimeout(tick, STEP_MS);
+        }, SHUFFLE_MS);
     };
     new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;

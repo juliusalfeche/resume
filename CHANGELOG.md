@@ -4,11 +4,11 @@
 
 ### Changed
 - TESDA courses in Education are now a bulleted list.
-- Experience on phones: company, dates and location are centred, and the company history (Contact Solutions, OfficePartners360, iQor) stacks top to bottom with down arrows.
+- Experience on phones: the logo stays beside the company and dates, which are centred, and the company history (Contact Solutions, OfficePartners360, iQor) stacks top to bottom with down arrows.
 - Company history arrows on desktop now use the accent red, matching the phone layout.
 
 ### Fixed
-- Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible.
+- Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible. Numbers now run randomly for a second (using only as many digits as the final value), then count up from 0, one step every quarter second.
 
 ## [2.0.1] - 2026-12-14
 
