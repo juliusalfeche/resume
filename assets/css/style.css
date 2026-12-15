@@ -270,7 +270,7 @@ details.is-closing > summary .chev { transform: none; color: var(--muted); }
 .node__intro { margin-top: 1rem; color: var(--muted); font-size: 0.95rem; }
 .lineage { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; padding: 0.65rem 0.9rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
 .lineage li { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.85rem; }
-.lineage li + li::before { content: "\2192" / ""; margin-right: 0.25rem; }
+.lineage li + li::before { content: "\2192" / ""; margin-right: 0.25rem; color: var(--accent-bright); font-weight: 700; }
 .lineage img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #ffffff; border: 1px solid var(--border); }
 .lineage strong { color: var(--heading); font-weight: 600; }
 .roles { display: grid; gap: 1.2rem; margin-top: 1.3rem; }
@@ -283,6 +283,7 @@ details.is-closing > summary .chev { transform: none; color: var(--muted); }
 .bullets li::before { content: ""; position: absolute; left: 0.1rem; top: 0.65em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); }
 .edu { display: grid; gap: 1.75rem; }
 .courses { display: grid; gap: 0.3rem; margin-top: 0.7rem; color: var(--text); font-size: 0.92rem; }
+.courses li { color: var(--text); }
 
 /* ---------- footer + dock ---------- */
 .foot { margin-top: 3rem; padding-top: 2.25rem; border-top: 1px solid var(--border); text-align: center; }
@@ -321,6 +322,15 @@ details.is-closing > summary .chev { transform: none; color: var(--muted); }
     .card__body { padding: 1.25rem 1.25rem 1.5rem; }
     .quote { padding: 1.6rem 1.25rem 1.3rem; }
     .node { padding-left: 1.3rem; }
+
+    /* Experience on phones: company and dates centred, and the company history reads top to bottom */
+    .node > .brand { flex-direction: column; align-items: center; text-align: center; gap: 0.7rem; }
+    .node > .brand .row, .node > .brand .firmrow { flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; }
+    .node > .brand .when, .node > .brand .where { white-space: normal; }
+    .lineage { flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.85rem 0.9rem; text-align: center; }
+    .lineage li { flex-direction: column; gap: 0.35rem; }
+    .lineage li + li::before { content: "\2193" / ""; margin: 0 0 0.1rem; color: var(--accent-bright); font-size: 1.1rem; line-height: 1; }
+    .node__intro { text-align: center; }
     .dock { right: 0.9rem; bottom: 0.9rem; }
     .hero__cta { width: 100%; max-width: 19rem; }
     .hero__downloads { grid-auto-flow: row; width: 100%; }

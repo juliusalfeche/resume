@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.2] - 2026-12-15
+
+### Changed
+- TESDA courses in Education are now a bulleted list.
+- Experience on phones: company, dates and location are centred, and the company history (Contact Solutions, OfficePartners360, iQor) stacks top to bottom with down arrows.
+- Company history arrows on desktop now use the accent red, matching the phone layout.
+
+### Fixed
+- Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible.
+
 ## [2.0.1] - 2026-12-14
 
 ### Added
@@ -47,6 +57,7 @@
 ### Added
 - Initial portfolio with light and dark themes, project cards, endorsements carousel, capabilities, experience, education and resume download.
 
+[2.0.2]: https://github.com/juliusalfeche/resume/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/juliusalfeche/resume/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/juliusalfeche/resume/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/juliusalfeche/resume/releases/tag/v1.0.0

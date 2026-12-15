@@ -45,9 +45,23 @@ function countUp() {
         return;
     }
     numbers.forEach((el) => { el.textContent = '0'; });
-    const run = () => {
+    const stats = document.querySelector('.stats');
+    // On a big screen the row is already in view at load, while it is still fading in (it is the last hero
+    // item to arrive). Wait until it is fully visible, or the numbers would finish counting unseen.
+    const shown = () => new Promise((resolve) => {
+        if (getComputedStyle(stats).opacity === '1') { resolve(); return; }
+        const done = (event) => {
+            if (event.target !== stats) return;
+            stats.removeEventListener('transitionend', done);
+            resolve();
+        };
+        stats.addEventListener('transitionend', done);
+        setTimeout(resolve, 2500);                      // safety net
+    });
+    const run = async () => {
+        await shown();
         const duration = 1200;
-        const begin = performance.now() + 350;          // let the row fade in first
+        const begin = performance.now() + 150;
         const frame = (now) => {
             const t = Math.max(0, Math.min(1, (now - begin) / duration));
             const eased = 1 - (1 - t) ** 3;
@@ -60,7 +74,7 @@ function countUp() {
         if (!entry.isIntersecting) return;
         observer.disconnect();                          // count once, not every time it scrolls past
         run();
-    }, { threshold: 0.5 }).observe(document.querySelector('.stats'));
+    }, { threshold: 0.5 }).observe(stats);
 }
 
 function activeLink() {
