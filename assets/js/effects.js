@@ -60,30 +60,31 @@ function countUp() {
     });
     const run = async () => {
         await shown();
-        const DELAY_MS = 125;                           // pause before anything starts
-        const SHUFFLE_MS = 1000;                        // how long the random numbers run
-        const SHUFFLE_TICK_MS = 50;                     // how fast they change
-        const STEP_MS = 250;                            // then each number goes up by one every quarter second
-        await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+        const DELAY_MS = 150;                           // short pause before the first number moves
+        const COUNT_MS = 2000;                          // how long each number takes to count up
+        const STAGGER_MS = 250;                         // each box starts a little after the one before it
+        const SETTLE_MS = 250;                          // the small pop when a number lands
+        const easeOut = (t) => 1 - (1 - t) ** 3;        // quick at the start, slowing as it lands
+        const begin = performance.now() + DELAY_MS;
+        const landed = new Set();
 
-        // 1) Random numbers, with only as many digits as the final value (1 digit: 0-9, 2 digits: 0-99).
-        const limits = targets.map((t) => 10 ** String(Math.abs(t)).length);
-        const shuffle = () => numbers.forEach((el, i) => { el.textContent = String(Math.floor(Math.random() * limits[i])); });
-        shuffle();
-        const shuffler = setInterval(shuffle, SHUFFLE_TICK_MS);
-
-        // 2) Then count from 0 up to the real value.
-        setTimeout(() => {
-            clearInterval(shuffler);
-            let value = 0;
-            numbers.forEach((el) => { el.textContent = '0'; });
-            const tick = () => {
-                value += 1;
-                numbers.forEach((el, i) => { el.textContent = String(Math.min(value, targets[i])); });
-                if (value < Math.max(...targets)) setTimeout(tick, STEP_MS);
-            };
-            setTimeout(tick, STEP_MS);
-        }, SHUFFLE_MS);
+        const frame = (now) => {
+            let running = false;
+            numbers.forEach((el, i) => {
+                const t = Math.max(0, Math.min(1, (now - begin - i * STAGGER_MS) / COUNT_MS));
+                el.textContent = String(Math.round(targets[i] * easeOut(t)));
+                if (t < 1) { running = true; return; }
+                if (!landed.has(i)) {                   // arrived: a brief pop and flash of red
+                    landed.add(i);
+                    el.parentElement.animate(
+                        [{ transform: 'scale(1)', color: 'var(--heading)' }, { transform: 'scale(1.12)', color: 'var(--accent-bright)', offset: 0.4 }, { transform: 'scale(1)', color: 'var(--heading)' }],
+                        { duration: SETTLE_MS * 2, easing: 'ease-out' }
+                    );
+                }
+            });
+            if (running) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
     };
     new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;

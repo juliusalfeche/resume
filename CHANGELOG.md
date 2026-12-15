@@ -8,7 +8,7 @@
 - Company history arrows on desktop now use the accent red, matching the phone layout.
 
 ### Fixed
-- Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible. Numbers now run randomly for a second (using only as many digits as the final value), then count up from 0, one step every quarter second.
+- Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible. Each number now counts up smoothly from 0, slowing as it lands, with the boxes starting one after another and a small pop when each one arrives.
 
 ## [2.0.1] - 2026-12-14
 
