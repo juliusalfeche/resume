@@ -1,11 +1,24 @@
 # Changelog
 
-## [2.0.2] - 2026-12-15
+## [2.0.2] - 2026-12-16
+
+### Added
+- `favicon.ico` at the site root for browsers that ask for it.
+- License section in the README: code is MIT, content is not licensed for reuse.
 
 ### Changed
 - TESDA courses in Education are now a bulleted list.
-- Experience on phones: the logo stays beside the company and dates, which are centred, and the company history (Contact Solutions, OfficePartners360, iQor) stacks top to bottom with down arrows.
+- Experience on phones: the company history (Contact Solutions, OfficePartners360, iQor) shows one company per line, logo beside the name, with down arrows between them.
 - Company history arrows on desktop now use the accent red, matching the phone layout.
+- Wording: "ad hoc" without the hyphen, "Antivirus / Virus Removal", and "Philippine Standard Time (PST, UTC+8)" in Services.
+- Changelog and README wording: "count up on their own" and "testimonials carousel".
+- 404 page keeps only the basics: the homepage description and share tags were removed.
+- Structured data `sameAs` lists profiles only: GitHub Sponsors, Buy Me a Coffee and PayPal links removed (they stay in `FUNDING.yml`).
+- README lists everything still updated by hand, and the structure tree is complete.
+
+### Removed
+- Unused `favicon-32.png` and `icon.svg`.
+- Unused `.sub` and `.prose--spaced` styles left from the old Capabilities section.
 
 ### Fixed
 - Highlights now count up on desktop. The count used to start while the row was still fading in and finished before it was visible. Each number now counts up smoothly from 0, slowing as it lands, with the boxes starting one after another and a small pop when each one arrives.
@@ -28,7 +41,7 @@
 - Company logos beside each testimonial.
 - Mobile number icon in the footer.
 - Services hub button linking to JAHub, with an availability note.
-- Highlights that count themselves: years since March 2019, US clients, projects and testimonials.
+- Highlights that count up on their own: years since March 2019, US clients, projects and testimonials.
 - Copyright range from the year the site went public to the current year.
 - `ProfilePage` structured data with `sameAs` profiles, and `profile` Open Graph name fields.
 - New site icon (48px, 192px and 180px) made from the JAHub favicon.
@@ -55,7 +68,7 @@
 ## [1.0.0] - 2026-12-06
 
 ### Added
-- Initial portfolio with light and dark themes, project cards, endorsements carousel, capabilities, experience, education and resume download.
+- Initial portfolio with light and dark themes, project cards, testimonials carousel, capabilities, experience, education and resume download.
 
 [2.0.2]: https://github.com/juliusalfeche/resume/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/juliusalfeche/resume/compare/v2.0.0...v2.0.1

@@ -239,9 +239,6 @@ details.is-closing > summary .chev { transform: none; color: var(--muted); }
 .cap__body { padding: 0.4rem 1.3rem 1.5rem; }
 .prose p { margin-bottom: 1rem; color: var(--muted); font-size: 0.95rem; line-height: 1.75; }
 .prose p:last-child { margin-bottom: 0; }
-.prose--spaced { margin-top: 1.5rem; }
-.sub { display: flex; align-items: center; gap: 0.55rem; margin: 1.5rem 0 0.9rem; font-size: 0.82rem; letter-spacing: 0.09em; text-transform: uppercase; }
-.sub .ico { color: var(--accent-bright); }
 .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem 1.5rem; }
 .checks--wide { grid-template-columns: 1fr; }
 .checks li { position: relative; padding-left: 1.4rem; color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
@@ -323,15 +320,10 @@ details.is-closing > summary .chev { transform: none; color: var(--muted); }
     .quote { padding: 1.6rem 1.25rem 1.3rem; }
     .node { padding-left: 1.3rem; }
 
-    /* Experience on phones: company and dates centred, and the company history reads top to bottom */
-    .node > .brand { align-items: center; gap: 0.8rem; }
-    .node > .brand .brand__text { text-align: center; }
-    .node > .brand .row, .node > .brand .firmrow { flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; }
-    .node > .brand .when, .node > .brand .where { white-space: normal; }
-    .lineage { flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.85rem 0.9rem; text-align: center; }
-    .lineage li { flex-direction: column; gap: 0.35rem; }
-    .lineage li + li::before { content: "\2193" / ""; margin: 0 0 0.1rem; color: var(--accent-bright); font-size: 1.1rem; line-height: 1; }
-    .node__intro { text-align: center; }
+    /* Company history on phones: one company per line (logo beside the name), down arrows between them */
+    .lineage { flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.85rem 0.9rem; }
+    .lineage li { flex-wrap: wrap; justify-content: center; gap: 0.35rem 0.5rem; }
+    .lineage li + li::before { content: "\2193" / ""; flex: 0 0 100%; margin: 0; text-align: center; color: var(--accent-bright); font-size: 1.1rem; line-height: 1; }
     .dock { right: 0.9rem; bottom: 0.9rem; }
     .hero__cta { width: 100%; max-width: 19rem; }
     .hero__downloads { grid-auto-flow: row; width: 100%; }
